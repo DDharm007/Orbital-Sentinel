@@ -27,8 +27,9 @@ The official source label CSV contains conflicting `P-2` intervals. The loader f
 
 ## 5. GitHub delivery
 
-- Branch: `stage/02-data-engineering` (to be published after final stage review).
-- Commit SHA, push, remote verification, and merge status are reported after delivery.
+- Branch: `stage/02-data-engineering`.
+- Implementation commits `c007f78c532e5abbda081a27def492a5543114c2` and `0306f5f78ce39361b1219fc63090c19a2dca739e` were pushed; the latter matched the verified remote branch SHA.
+- Pull-request creation through the connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`). The branch is being merged by a local fast-forward and direct push, as authorized for this stage.
 
 ## 6. Exit criteria
 
