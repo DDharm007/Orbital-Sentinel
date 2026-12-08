@@ -12,6 +12,6 @@ Settings let the user choose a default model and panel density; both are stored 
 
 ## Development checks
 
-Run `npm run typecheck`, `npm run build`, then `npm run smoke` from `frontend/`. The smoke check inspects the generated server-rendered page for navigation, the dashboard title, and the historical-data disclaimer. A browser render and end-to-end interaction check could not connect to the loopback Next.js server from the current browser sandbox, so those checks remain outstanding. `npm run lint` currently invokes Next's ESLint setup prompt because the repository has no ESLint configuration or ESLint dependency.
+Run `npm run typecheck`, `npm run build`, then `npm run smoke` from `frontend/`. The smoke check inspects the generated server-rendered page for navigation, the dashboard title, and the historical-data disclaimer. Desktop browser workflows have been exercised against the local API: navigation, checkpoint scoring, anomaly scans, report rendering, replay controls and streaming, training status, and preference persistence. Tablet/mobile viewport review remains outstanding. `npm run lint` currently invokes Next's interactive ESLint setup prompt because the repository has no ESLint configuration or ESLint dependency.
 
 The visual direction was informed by the Unslop skill by Damir Sokolovsky, licensed under CC BY 4.0.

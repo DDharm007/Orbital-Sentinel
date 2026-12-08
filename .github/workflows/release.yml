@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          version="${TAG_NAME#v}"
+          notes_file="docs/releases/${version}.md"
+          if [[ -f "$notes_file" ]]; then
+            gh release create "$TAG_NAME" --title "Orbital Sentinel ${TAG_NAME}" --notes-file "$notes_file"
+          else
+            gh release create "$TAG_NAME" --title "Orbital Sentinel ${TAG_NAME}" --generate-notes
+          fi
