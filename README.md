@@ -19,6 +19,17 @@ uvicorn backend.app.main:app --reload
 
 The API health endpoint is `http://localhost:8000/api/v1/health`; interactive API documentation is at `/docs`. The Next.js frontend lives in `frontend/` and can be started with `npm install` followed by `npm run dev`.
 
+### Acquire benchmark data
+
+```powershell
+pip install -r ml/requirements.txt
+python scripts/download_dataset.py --channel A-1 --channel M-6
+python scripts/report_dataset.py
+python scripts/plot_channel.py A-1
+```
+
+The downloader uses a pinned Hugging Face dataset revision and writes the files and a provenance manifest under the ignored `data/` cache. See [dataset documentation](docs/dataset.md) for format, label alignment, and known source metadata conflicts. Omitting `--channel` downloads all available channels.
+
 Copy `.env.example` to `.env` and adjust connection settings for your environment. Do not commit secrets, datasets, model checkpoints, or evaluation outputs.
 
 ## Scientific scope
