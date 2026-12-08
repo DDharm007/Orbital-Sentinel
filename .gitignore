@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.next/
+node_modules/
+dist/
+build/
+artifacts/**
+!artifacts/.gitkeep
+data/
+*.pt
+*.ckpt
+*.pkl
+*.joblib
+.pytest_cache/
+.ruff_cache/
