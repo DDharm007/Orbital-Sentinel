@@ -1,0 +1,71 @@
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from backend.app.api.v1 import anomalies, channels, datasets, models
+from backend.app.main import app
+from backend.app.models import Base
+from backend.app.schemas.research import ScanRequest
+
+
+@pytest.fixture
+def db_session():
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+def test_routes_return_dataset_and_model_metadata(monkeypatch):
+    monkeypatch.setattr(datasets, "dataset_summary", lambda: {"dataset_id": "telemanom", "source": "test",
+        "configured": True, "label_rows": 1, "unique_channels": 1, "downloaded_channels": 1,
+        "ambiguous_channels": []})
+    monkeypatch.setattr(models, "available_models", lambda channel_id: [
+        {"name": "isolation_forest", "available": False}, {"name": "lstm_forecaster", "available": False},
+        {"name": "lstm_autoencoder", "available": False}, {"name": "gru_detector", "available": False}])
+
+    assert datasets.get_datasets()[0]["configured"] is True
+    summaries = models.get_models("A-1")
+    assert len(summaries) == 4 and all(not item["available"] for item in summaries)
+    assert "/api/v1/anomalies/scan" in app.openapi()["paths"]
+    assert any(getattr(route, "path", "") == "/api/v1/simulations/{session_id}/stream" for route in app.routes)
+
+
+def test_anomaly_events_are_grouped_and_persisted(db_session, monkeypatch):
+    channel = SimpleNamespace(channel_id="A-1", spacecraft="SMAP", train=np.arange(6.)[:, None],
+                              test=np.arange(6.)[:, None], labels=np.zeros(6, dtype=np.uint8))
+
+    class Registry:
+        def load_channel(self, channel_id):
+            return channel
+
+    class Bundle:
+        threshold = 1.0
+
+        def predict(self, values):
+            scores = np.array([0., 2., 2.5, 0., 3., 0.])
+            return scores, (scores > self.threshold).astype(np.uint8)
+
+    monkeypatch.setattr(anomalies, "load_registry", lambda: Registry())
+    monkeypatch.setattr(anomalies, "load_bundle", lambda channel_id, model_name: Bundle())
+    request = ScanRequest(channel_id="A-1", model_name="lstm_forecaster", split="test", max_gap=1)
+    created = anomalies.scan(request, db_session)
+    persisted = anomalies.get_anomalies(channel_id="A-1", limit=100, session=db_session)
+
+    assert len(created) == 1
+    assert created[0].start_index == 1 and created[0].end_index == 4
+    assert created[0].id is not None
+    assert persisted[0].run_id == created[0].run_id
+
+
+def test_channel_filter_rejects_invalid_configuration(monkeypatch):
+    monkeypatch.setattr(channels, "list_channels", lambda spacecraft: (_ for _ in ()).throw(ValueError("unknown spacecraft")))
+    with pytest.raises(Exception) as error:
+        channels.get_channels("OTHER")
+    assert getattr(error.value, "status_code", None) == 422

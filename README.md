@@ -4,7 +4,7 @@ Research application for exploring NASA SMAP and MSL spacecraft telemetry anomal
 
 ## Project status
 
-Development proceeds in seven stages. This initial foundation provides the API and UI scaffolding. No benchmark results, trained models, or telemetry are bundled or claimed yet.
+Development proceeds in seven stages. The repository includes a benchmark data pipeline, model training and scoring workflows, and a research API for datasets, telemetry, anomaly events, training jobs, experiments, evaluations, and historical replay. Data, trained checkpoints, and evaluation outputs are local artifacts and are not bundled or claimed as measured performance unless a run records them.
 
 ## Development
 
@@ -36,6 +36,10 @@ The downloader uses a pinned Hugging Face dataset revision and writes the files 
 Training writes local checkpoints and a run manifest under ignored `artifacts/`; set `MLFLOW_TRACKING_URI` to log nested model runs to MLflow. See [model methodology](docs/models.md) for architectures, split policy, threshold calibration, and current limitations.
 
 Copy `.env.example` to `.env` and adjust connection settings for your environment. Do not commit secrets, datasets, model checkpoints, or evaluation outputs.
+
+### Backend services
+
+For the containerized API, copy `.env.example` to `.env`, then run `docker compose up --build`. Compose starts PostgreSQL, applies the Alembic schema migration, and starts the API. Mount benchmark data under `data/` before using dataset and inference endpoints. To use the API without Docker, configure `DATABASE_URL` for a local PostgreSQL instance or SQLite and run `alembic -c backend/alembic.ini upgrade head` before starting Uvicorn. See [backend API and persistence](docs/backend.md) for endpoint behavior and historical replay details.
 
 ## Scientific scope
 
