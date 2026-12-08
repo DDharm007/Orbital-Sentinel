@@ -26,9 +26,14 @@ pip install -r ml/requirements.txt
 python scripts/download_dataset.py --channel A-1 --channel M-6
 python scripts/report_dataset.py
 python scripts/plot_channel.py A-1
+pip install -r ml/requirements-tracking.txt
+python scripts/train_models.py P-1 --epochs 50
+python scripts/verify_checkpoints.py P-1
 ```
 
 The downloader uses a pinned Hugging Face dataset revision and writes the files and a provenance manifest under the ignored `data/` cache. See [dataset documentation](docs/dataset.md) for format, label alignment, and known source metadata conflicts. Omitting `--channel` downloads all available channels.
+
+Training writes local checkpoints and a run manifest under ignored `artifacts/`; set `MLFLOW_TRACKING_URI` to log nested model runs to MLflow. See [model methodology](docs/models.md) for architectures, split policy, threshold calibration, and current limitations.
 
 Copy `.env.example` to `.env` and adjust connection settings for your environment. Do not commit secrets, datasets, model checkpoints, or evaluation outputs.
 

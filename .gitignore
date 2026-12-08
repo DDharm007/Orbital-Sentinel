@@ -9,6 +9,8 @@ build/
 artifacts/**
 !artifacts/.gitkeep
 /data/
+/mlruns/
+/mlartifacts/
 *.pt
 *.ckpt
 *.pkl
