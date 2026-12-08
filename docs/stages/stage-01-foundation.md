@@ -27,8 +27,9 @@ N/A. No dataset or model is part of this stage.
 ## 5. GitHub delivery
 
 - Repository was confirmed empty (size 0, no existing refs).
-- A stage branch is created locally for the stage commit. Since the remote has no `main` commit, first publication must establish the initial default-branch history directly; a pull request cannot be opened against a nonexistent base commit.
-- Commit, push, and remote SHA are filled in after publication.
+- Branch: `stage/01-foundation`.
+- Commit: `chore: initialize orbital sentinel engineering foundation` (`a21dbd8f7f5a848055de08972827b9e1691db9b5`).
+- Push verified on `stage/01-foundation` and `main`; both refs point to the same SHA. The remote was empty, so this initial root commit established `main` directly and no pull request could be opened against a prior base.
 
 ## 6. Exit criteria
 
