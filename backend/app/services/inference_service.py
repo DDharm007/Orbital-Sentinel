@@ -24,12 +24,17 @@ def available_models(channel_id: str) -> list[dict]:
             checkpoint = model_dir / "best.pt"
         metadata = model_dir / "metadata.json"
         available = checkpoint.is_file() and metadata.is_file()
-        threshold = None
+        metadata_values = {}
         if available:
             import json
-            threshold = float(json.loads(metadata.read_text(encoding="utf-8"))["threshold"])
+            metadata_values = json.loads(metadata.read_text(encoding="utf-8"))
         results.append({"name": name, "available": available,
-                        "checkpoint": str(checkpoint) if available else None, "threshold": threshold})
+                        "checkpoint": str(checkpoint) if available else None,
+                        "threshold": float(metadata_values["threshold"]) if available else None,
+                        "config": metadata_values.get("config"), "best_epoch": metadata_values.get("best_epoch"),
+                        "best_validation_loss": metadata_values.get("best_validation_loss"),
+                        "train_loss": metadata_values.get("train_loss"),
+                        "validation_loss": metadata_values.get("validation_loss")})
     return results
 
 

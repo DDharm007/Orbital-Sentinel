@@ -57,6 +57,8 @@ Orbital Sentinel uses the anonymized NASA SMAP and MSL benchmark distributed wit
 - `tests/`: backend and ML tests.
 - `docs/`: design and stage completion records.
 
+The frontend includes mission overview, telemetry exploration, anomaly review, model training and checkpoint inspection, evaluation reports, historical replay, and system settings. See [frontend integration](docs/frontend.md) for API behavior and local checks.
+
 ## License and references
 
 Dataset source: [Telemanom](https://github.com/khundman/telemanom), associated with Hundman et al., *Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding*, KDD 2018, [arXiv:1802.04431](https://arxiv.org/abs/1802.04431). Follow the dataset's original terms and citation requirements when acquiring it.

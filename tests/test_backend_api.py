@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from backend.app.api.v1 import anomalies, channels, datasets, models
+from backend.app.services import inference_service
 from backend.app.main import app
 from backend.app.models import Base
-from backend.app.schemas.research import ScanRequest
+from backend.app.schemas.research import ModelSummary, ScanRequest
 
 
 @pytest.fixture
@@ -36,6 +37,25 @@ def test_routes_return_dataset_and_model_metadata(monkeypatch):
     assert len(summaries) == 4 and all(not item["available"] for item in summaries)
     assert "/api/v1/anomalies/scan" in app.openapi()["paths"]
     assert any(getattr(route, "path", "") == "/api/v1/simulations/{session_id}/stream" for route in app.routes)
+
+
+def test_model_route_exposes_saved_training_history(tmp_path, monkeypatch):
+    import json
+
+    directory = tmp_path / "P-1" / "lstm_forecaster"
+    directory.mkdir(parents=True)
+    (directory / "best.pt").write_bytes(b"checkpoint")
+    metadata = {"threshold": 0.75, "config": {"sequence_length": 32}, "best_epoch": 4,
+                "best_validation_loss": 0.12, "train_loss": [0.8, 0.4], "validation_loss": [0.6, 0.3]}
+    (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    monkeypatch.setattr(inference_service, "artifact_root", lambda: tmp_path)
+
+    result = inference_service.available_models("P-1")
+    forecaster = next(item for item in result if item["name"] == "lstm_forecaster")
+    assert forecaster["available"] is True
+    assert forecaster["validation_loss"] == [0.6, 0.3]
+    assert forecaster["best_epoch"] == 4
+    assert ModelSummary(**forecaster).validation_loss == [0.6, 0.3]
 
 
 def test_anomaly_events_are_grouped_and_persisted(db_session, monkeypatch):

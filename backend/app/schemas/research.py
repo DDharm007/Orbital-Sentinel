@@ -45,6 +45,11 @@ class ModelSummary(BaseModel):
     available: bool
     checkpoint: str | None = None
     threshold: float | None = None
+    config: dict | None = None
+    best_epoch: int | None = None
+    best_validation_loss: float | None = None
+    train_loss: list[float] | None = None
+    validation_loss: list[float] | None = None
 
 
 class ScanRequest(BaseModel):
