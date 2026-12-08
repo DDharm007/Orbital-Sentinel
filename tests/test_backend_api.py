@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+from ml.data.dataset_loader import TelemanomDataset
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -69,3 +70,33 @@ def test_channel_filter_rejects_invalid_configuration(monkeypatch):
     with pytest.raises(Exception) as error:
         channels.get_channels("OTHER")
     assert getattr(error.value, "status_code", None) == 422
+
+
+def test_dataset_to_anomaly_api_to_database_pipeline(tmp_path, db_session, monkeypatch):
+    import csv
+
+    (tmp_path / "data" / "train").mkdir(parents=True)
+    (tmp_path / "data" / "test").mkdir(parents=True)
+    np.save(tmp_path / "data" / "train" / "A-1.npy", np.arange(8., dtype=float)[:, None])
+    np.save(tmp_path / "data" / "test" / "A-1.npy", np.arange(8., dtype=float)[:, None])
+    with (tmp_path / "labeled_anomalies.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=["chan_id", "spacecraft", "anomaly_sequences", "class", "num_values"])
+        writer.writeheader()
+        writer.writerow({"chan_id": "A-1", "spacecraft": "SMAP", "anomaly_sequences": "[[2, 3]]",
+                         "class": "['point']", "num_values": 8})
+    registry = TelemanomDataset(tmp_path)
+
+    class Bundle:
+        threshold = 1.0
+
+        def predict(self, values):
+            scores = np.array([0., 0., 2., 2., 0., 0., 0., 0.])
+            return scores, (scores > self.threshold).astype(np.uint8)
+
+    monkeypatch.setattr(anomalies, "load_registry", lambda: registry)
+    monkeypatch.setattr(anomalies, "load_bundle", lambda channel_id, model_name: Bundle())
+    created = anomalies.scan(ScanRequest(channel_id="A-1", model_name="lstm_forecaster", max_gap=0), db_session)
+    stored = anomalies.get_anomalies(channel_id="A-1", limit=100, session=db_session)
+    assert registry.load_channel("A-1").anomaly_sequences == ((2, 3),)
+    assert [(item.start_index, item.end_index) for item in created] == [(2, 3)]
+    assert [(item.start_index, item.end_index) for item in stored] == [(2, 3)]

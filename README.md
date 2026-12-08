@@ -29,11 +29,14 @@ python scripts/plot_channel.py A-1
 pip install -r ml/requirements-tracking.txt
 python scripts/train_models.py P-1 --epochs 50
 python scripts/verify_checkpoints.py P-1
+python scripts/evaluate_models.py P-1
 ```
 
 The downloader uses a pinned Hugging Face dataset revision and writes the files and a provenance manifest under the ignored `data/` cache. See [dataset documentation](docs/dataset.md) for format, label alignment, and known source metadata conflicts. Omitting `--channel` downloads all available channels.
 
 Training writes local checkpoints and a run manifest under ignored `artifacts/`; set `MLFLOW_TRACKING_URI` to log nested model runs to MLflow. See [model methodology](docs/models.md) for architectures, split policy, threshold calibration, and current limitations.
+
+Evaluation writes held-out point and event metrics, threshold comparisons, ablations, and plots under ignored `artifacts/evaluation/`. The current P-1 pilot results and limitations are documented in [experiment results](docs/EXPERIMENT_RESULTS.md); they are not a dataset-wide performance claim.
 
 Copy `.env.example` to `.env` and adjust connection settings for your environment. Do not commit secrets, datasets, model checkpoints, or evaluation outputs.
 
