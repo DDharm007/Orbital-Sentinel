@@ -16,21 +16,22 @@
 - `npm run smoke`: passed; checks the generated server-rendered page for all view labels, navigation, and the no-live-spacecraft disclaimer.
 - `git diff --check`: passed.
 - `npm run lint` was not completed: `next lint` opens Next.js's interactive ESLint configuration prompt because this repository has no ESLint setup.
-- Browser visual inspection, responsive viewport checks, and end-to-end interaction checks remain **not verified**. The browser sandbox could not connect to the local Next.js loopback server. The rendered-page smoke check verifies static server output, not browser behavior.
+- Browser interaction pass at the default desktop viewport: **passed**. Verified API-backed dashboard data, all navigation views, checkpoint inspection and scored telemetry, anomaly scan and persisted events, held-out research results, replay start/pause/speed/stop and streamed points, A-1 training completion, and settings persistence across reload.
+- Responsive tablet/mobile viewport behavior remains **not verified**.
 
 ## 3. Exit criteria
 
-- Six primary screens and settings implemented: **pass by code inspection and server-render smoke check**.
-- Backend integration and model outputs: **pass by API client implementation and backend tests**.
+- Six primary screens and settings implemented: **pass by browser interaction review**.
+- Backend integration and model outputs: **pass by API tests and live browser workflows**.
 - No fabricated scientific metrics: **pass by code inspection**; metrics are read from API responses.
 - Production build and type check: **pass**.
-- Frontend tests: **partial**; server-render smoke passed, browser interaction tests not verified.
-- Responsive behavior: **implemented, visual behavior not verified in a browser**.
+- Frontend tests: **partial**; server-render smoke and desktop browser workflows passed.
+- Responsive behavior: **implemented, tablet/mobile viewport behavior not verified**.
 
 ## 4. GitHub delivery
 
-The UI implementation is committed on `stage/06-mission-control-ui` and merged into `main`. See the repository history for the implementation and report commit SHAs. The browser validation limitations above remain outstanding and are not represented as passing acceptance criteria.
+The UI implementation is committed on `stage/06-mission-control-ui` and merged into `main`. See the repository history for the implementation and report commit SHAs. The responsive viewport check remains outstanding and is not represented as passing.
 
 ## 5. Follow-up
 
-Run a browser visual and interaction pass at desktop, tablet, and mobile widths when the local application is reachable from the browser. Add an ESLint configuration and run linting non-interactively. Do not claim Stage 06's unverified browser acceptance criteria as complete.
+Run a browser visual pass at tablet and mobile widths. Add an ESLint configuration and run linting non-interactively. Do not claim the unverified responsive viewport criterion as complete.

@@ -14,7 +14,7 @@ def _load_bundle(directory: str):
 
 
 def available_models(channel_id: str) -> list[dict]:
-    directory = artifact_root() / channel_id.upper()
+    directory = artifact_root() / "models" / channel_id.upper()
     results = []
     for name in model_names():
         model_dir = directory / name
@@ -41,5 +41,5 @@ def available_models(channel_id: str) -> list[dict]:
 def load_bundle(channel_id: str, model_name: str):
     if model_name not in model_names():
         raise ValueError(f"Unknown model {model_name}")
-    directory = artifact_root() / channel_id.upper() / model_name
+    directory = artifact_root() / "models" / channel_id.upper() / model_name
     return _load_bundle(str(directory))

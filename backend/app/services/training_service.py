@@ -31,7 +31,7 @@ def execute_training_job(job_id: str, channel_id: str, *, epochs: int, sequence_
         session.commit()
     try:
         data = load_registry().load_channel(channel_id)
-        output = artifact_root() / data.channel_id
+        output = artifact_root() / "models" / data.channel_id
         result = train_channel_models(data, output,
             config=TrainingConfig(max_epochs=epochs, sequence_length=sequence_length))
         with factory() as session:

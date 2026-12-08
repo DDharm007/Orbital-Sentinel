@@ -89,6 +89,7 @@ export default function Home() {
   const [replayConnected, setReplayConnected] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const socketRef = useRef<WebSocket | null>(null);
 
   const loadSystem = useCallback(async () => {
@@ -119,18 +120,19 @@ export default function Home() {
     const storedDensity = window.localStorage.getItem("orbital-sentinel-density");
     const storedModel = window.localStorage.getItem("orbital-sentinel-default-model");
     if (storedDensity === "comfortable" || storedDensity === "compact") setDensity(storedDensity);
-    if (storedModel) setSelectedModel(storedModel);
+    if (storedModel !== null) setSelectedModel(storedModel);
+    setPreferencesReady(true);
   }, []);
 
-  useEffect(() => { window.localStorage.setItem("orbital-sentinel-density", density); }, [density]);
-  useEffect(() => { if (selectedModel) window.localStorage.setItem("orbital-sentinel-default-model", selectedModel); }, [selectedModel]);
+  useEffect(() => { if (preferencesReady) window.localStorage.setItem("orbital-sentinel-density", density); }, [preferencesReady, density]);
+  useEffect(() => { if (preferencesReady) window.localStorage.setItem("orbital-sentinel-default-model", selectedModel); }, [preferencesReady, selectedModel]);
 
   const selectedChannelInfo = useMemo(() => channels.find((item) => item.channel_id === selectedChannel), [channels, selectedChannel]);
   const availableModels = useMemo(() => models.filter((item) => item.available), [models]);
 
   const loadSelection = useCallback(async () => {
     if (!selectedChannelInfo) return;
-    const modelQuery = selectedModel && models.some((item) => item.name === selectedModel && item.available)
+    const modelQuery = selectedModel
       ? `&model_name=${encodeURIComponent(selectedModel)}` : "";
     const [telemetryResult, modelResult, eventResult, evaluationResult] = await Promise.allSettled([
       api<Telemetry>(`/telemetry/${encodeURIComponent(selectedChannel)}?split=${split}&offset=${offset}&limit=2000${modelQuery}`),
@@ -142,16 +144,15 @@ export default function Home() {
     else setTelemetry(null);
     if (modelResult.status === "fulfilled") {
       setModels(modelResult.value);
-      if (!selectedModel && modelResult.value.some((item) => item.available)) {
-        const preferred = modelResult.value.find((item) => item.available && item.name === "lstm_forecaster") || modelResult.value.find((item) => item.available);
-        if (preferred) setSelectedModel(preferred.name);
+      if (selectedModel && !modelResult.value.some((item) => item.name === selectedModel && item.available)) {
+        setSelectedModel("");
       }
     } else setModels([]);
     if (eventResult.status === "fulfilled") setEvents(eventResult.value);
     else setEvents([]);
     if (evaluationResult.status === "fulfilled") setEvaluation(evaluationResult.value);
     else setEvaluation(null);
-  }, [selectedChannelInfo, selectedChannel, selectedModel, models, split, offset]);
+  }, [selectedChannelInfo, selectedChannel, selectedModel, split, offset]);
 
   useEffect(() => { void loadSelection(); }, [loadSelection]);
 

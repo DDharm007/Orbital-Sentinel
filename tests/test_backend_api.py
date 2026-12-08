@@ -42,7 +42,7 @@ def test_routes_return_dataset_and_model_metadata(monkeypatch):
 def test_model_route_exposes_saved_training_history(tmp_path, monkeypatch):
     import json
 
-    directory = tmp_path / "P-1" / "lstm_forecaster"
+    directory = tmp_path / "models" / "P-1" / "lstm_forecaster"
     directory.mkdir(parents=True)
     (directory / "best.pt").write_bytes(b"checkpoint")
     metadata = {"threshold": 0.75, "config": {"sequence_length": 32}, "best_epoch": 4,
